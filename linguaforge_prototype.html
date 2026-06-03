@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinguaForge — Goethe-Zertifikat B1 対策 AIリソースハブ（Modellsatz準拠デモ）</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0e1116; --panel:#161b22; --panel2:#1c2230; --line:#283041;
+  --text:#e6edf3; --muted:#9aa6b2; --brand:#6c8cff; --brand2:#8b5cf6;
+  --green:#3fb950; --red:#f85149; --amber:#e3b341; --gold:#f0c75e;
+  --radius:14px; --shadow:0 8px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",-apple-system,"Segoe UI",sans-serif;
+  background:radial-gradient(1200px 600px at 80% -10%,rgba(108,140,255,.18),transparent),
+             radial-gradient(900px 500px at -10% 10%,rgba(139,92,246,.14),transparent),var(--bg);
+  color:var(--text);line-height:1.6;min-height:100vh}
+a{color:var(--brand);text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+
+header{position:sticky;top:0;z-index:30;backdrop-filter:blur(10px);background:rgba(14,17,22,.72);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;height:62px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;cursor:pointer}
+.logo .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;font-size:16px}
+.flag{width:26px;height:17px;border-radius:3px;overflow:hidden;display:inline-flex;flex-direction:column;border:1px solid #0006}
+.flag i{flex:1}.flag .k{background:#111}.flag .r{background:#dd0000}.flag .y{background:#ffce00}
+.lang-pill{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);border:1px solid var(--line);padding:3px 9px 3px 6px;border-radius:999px}
+nav.tabs{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.tab{background:none;border:1px solid transparent;color:var(--muted);font-size:13.5px;padding:8px 13px;border-radius:10px;cursor:pointer;font-weight:600;transition:.15s}
+.tab:hover{color:var(--text);background:var(--panel)}
+.tab.active{color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2))}
+
+.hero{padding:46px 0 26px}
+.hero .eyebrow{color:var(--brand);font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase}
+.hero h1{font-size:32px;line-height:1.35;margin-top:8px}
+.hero .grad{background:linear-gradient(120deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);margin-top:12px;max-width:720px}
+.hero .cta{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn{border:none;border-radius:11px;padding:11px 18px;font-weight:700;font-size:14px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:7px}
+.btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--brand)}
+.btn.sm{padding:7px 12px;font-size:12.5px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.statbar{display:flex;gap:26px;flex-wrap:wrap;margin-top:26px;padding:18px 22px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.statbar div{font-size:13px;color:var(--muted)}
+.statbar b{display:block;font-size:23px;color:var(--text);font-weight:800}
+
+section.view{display:none;padding:8px 0 60px;animation:fade .25s ease}
+section.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin:30px 0 16px;flex-wrap:wrap}
+.sec-head h2{font-size:21px}
+.sec-head span{color:var(--muted);font-size:13px}
+.sec-head a{margin-left:auto;font-size:13px;cursor:pointer}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:880px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+.mod{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;cursor:pointer;transition:.18s}
+.mod:hover{transform:translateY(-3px);border-color:var(--brand);box-shadow:0 12px 30px rgba(108,140,255,.18)}
+.mod .ic{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:20px;margin-bottom:12px}
+.mod h3{font-size:17px}.mod .meta{color:var(--muted);font-size:12.5px;margin-top:4px}
+.mod .go{margin-top:14px;font-size:13px;font-weight:700;color:var(--brand)}
+.mod.lesen .ic{background:rgba(108,140,255,.16)}.mod.hoeren .ic{background:rgba(63,185,80,.16)}
+.mod.schreiben .ic{background:rgba(139,92,246,.16)}.mod.sprechen .ic{background:rgba(227,179,65,.16)}
+
+.tool{display:flex;gap:13px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px;cursor:pointer;transition:.15s}
+.tool:hover{border-color:var(--brand);background:var(--panel2)}
+.tool .ti{width:38px;height:38px;border-radius:10px;background:var(--panel2);display:grid;place-items:center;font-size:18px;flex:none}
+.tool h4{font-size:14.5px}.tool p{font-size:12.5px;color:var(--muted);margin-top:2px}
+.tool .tag{font-size:10px;color:var(--brand);border:1px solid rgba(108,140,255,.4);padding:1px 6px;border-radius:6px;margin-top:6px;display:inline-block}
+
+.price{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px;position:relative}
+.price.feat{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand),0 12px 30px rgba(108,140,255,.18)}
+.price .pop{position:absolute;top:-11px;left:24px;background:linear-gradient(135deg,var(--brand),var(--brand2));font-size:11px;font-weight:700;padding:3px 11px;border-radius:999px;color:#fff}
+.price h3{font-size:16px}.price .amt{font-size:30px;font-weight:800;margin:8px 0}.price .amt small{font-size:14px;color:var(--muted);font-weight:500}
+.price ul{list-style:none;margin:14px 0 18px;display:flex;flex-direction:column;gap:9px}
+.price li{font-size:13.5px;display:flex;gap:9px}.price li::before{content:'✓';color:var(--green);font-weight:800}
+
+/* exam */
+.modtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.modtab{padding:9px 15px;border:1px solid var(--line);background:var(--panel);border-radius:10px;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--muted)}
+.modtab.on{color:#fff;border-color:var(--brand);background:linear-gradient(135deg,rgba(108,140,255,.25),rgba(139,92,246,.25))}
+.teiltabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.teiltab{padding:7px 13px;border:1px solid var(--line);background:var(--panel2);border-radius:999px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted)}
+.teiltab.on{color:#fff;border-color:var(--brand);background:var(--brand)}
+
+.badge{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+.badge.b1{background:rgba(108,140,255,.14);color:#a9bcff;border-color:rgba(108,140,255,.35)}
+.badge.cat{background:rgba(139,92,246,.14);color:#c4b1ff;border-color:rgba(139,92,246,.35)}
+.exam-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.exam-head h3{font-size:17px}
+.instr{font-size:13.5px;color:var(--muted);background:var(--panel2);border:1px dashed var(--line);border-radius:10px;padding:11px 14px;margin-bottom:16px}
+.reading{background:#11151c;border:1px solid var(--line);border-radius:12px;padding:18px 20px;font-size:14.5px;line-height:1.85;max-height:420px;overflow:auto;margin-bottom:18px}
+.reading h4{font-size:15px;color:#a9bcff;margin:4px 0 8px}
+.reading .src{font-size:12px;color:var(--muted);font-style:italic;margin-bottom:8px}
+.reading .ad{border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-bottom:8px;background:var(--panel)}
+.reading .ad b{color:var(--amber)}
+.reading hr{border:none;border-top:1px solid var(--line);margin:14px 0}
+
+.item{border-bottom:1px solid var(--line);padding:14px 0}
+.item:last-child{border-bottom:none}
+.item .q{font-size:14.5px;margin-bottom:9px;display:flex;gap:8px}
+.item .q .n{font-weight:800;color:var(--brand);flex:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip-opt{padding:8px 13px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);cursor:pointer;font-size:13.5px;transition:.12s}
+.chip-opt:hover{border-color:var(--brand)}
+.chip-opt.sel{border-color:var(--brand);background:rgba(108,140,255,.16);color:#fff}
+.chip-opt.correct{border-color:var(--green);background:rgba(63,185,80,.16);color:#b7f5c2}
+.chip-opt.wrong{border-color:var(--red);background:rgba(248,81,73,.16);color:#ffc1bd}
+.chip-opt .k{font-weight:700;opacity:.6;margin-right:5px}
+.item select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13.5px;max-width:100%}
+.item select.ok{border-color:var(--green)}.item select.ng{border-color:var(--red)}
+.item .exp{display:none;font-size:13px;color:var(--muted);margin-top:8px;border-left:3px solid var(--brand);padding-left:11px}
+.item .exp.show{display:block}.item .exp b{color:#a9bcff}
+.gradebar{display:flex;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.result{font-size:14px;font-weight:700}
+
+/* audio */
+.player{display:flex;align-items:center;gap:13px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px;flex-wrap:wrap}
+.player .pb{width:46px;height:46px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-size:18px;cursor:pointer;flex:none}
+.player .track{flex:1;min-width:120px;height:6px;background:var(--line);border-radius:999px;overflow:hidden}
+.player .track > i{display:block;height:100%;width:0;background:var(--brand);transition:.2s}
+.player .tm{font-size:12px;color:var(--muted)}
+.player .note{font-size:11.5px;color:var(--muted);width:100%}
+.scriptbox{display:none;font-size:13.5px;line-height:1.8;color:var(--muted);background:#11151c;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;max-height:260px;overflow:auto}
+.scriptbox.show{display:block}
+.scriptbox b{color:#a9bcff}
+
+textarea{width:100%;min-height:150px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:14px;font-size:15px;font-family:inherit;resize:vertical;line-height:1.7}
+textarea:focus{outline:none;border-color:var(--brand)}
+.prompt-box{background:var(--panel2);border:1px dashed var(--line);border-radius:11px;padding:14px 16px;font-size:14px;margin-bottom:14px}
+.prompt-box .quote{border-left:3px solid var(--amber);padding:6px 12px;margin-top:10px;color:var(--muted);font-style:italic}
+.prompt-box ul{margin:8px 0 0 18px;color:var(--muted)}
+.fb{display:none;margin-top:18px}.fb.show{display:block;animation:fade .3s}
+.score-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.score{flex:1;min-width:104px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px 14px;text-align:center}
+.score .v{font-size:24px;font-weight:800}.score .l{font-size:11.5px;color:var(--muted);margin-top:2px}
+.corr{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:14px 16px;margin-bottom:10px}
+.corr .de{font-size:15px}
+del{color:var(--red);text-decoration:line-through;text-decoration-thickness:2px}
+ins{color:var(--green);text-decoration:none;font-weight:600}
+.corr .note{font-size:13px;color:var(--muted);margin-top:6px}.corr .note b{color:#a9bcff}
+.demo-tag{font-size:11px;color:var(--amber);border:1px solid rgba(227,179,65,.4);background:rgba(227,179,65,.1);padding:2px 8px;border-radius:999px;align-self:center}
+.sample{display:none;font-size:14px;line-height:1.8;background:#11151c;border:1px solid var(--line);border-radius:11px;padding:16px;margin-top:14px;white-space:pre-wrap}
+.sample.show{display:block}
+
+.mic{width:80px;height:80px;border-radius:50%;border:none;cursor:pointer;margin:6px auto;display:grid;place-items:center;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-size:28px;box-shadow:0 8px 24px rgba(108,140,255,.45);transition:.2s}
+.mic.rec{animation:pulse 1.1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(248,81,73,.5)}70%{box-shadow:0 0 0 18px rgba(248,81,73,0)}100%{box-shadow:0 0 0 0 rgba(248,81,73,0)}}
+.wave{display:flex;align-items:center;justify-content:center;gap:4px;height:40px;margin:10px 0}
+.wave i{width:4px;height:8px;background:var(--brand);border-radius:2px;animation:wv 1s infinite ease-in-out;animation-play-state:paused}
+.wave.on i{animation-play-state:running}
+@keyframes wv{0%,100%{height:8px}50%{height:32px}}
+
+.ask{display:flex;gap:10px;margin-top:12px}
+.ask input{flex:1;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px 14px;font-size:14px}
+.ask input:focus{outline:none;border-color:var(--brand)}
+.qa{margin-top:12px;display:flex;flex-direction:column;gap:10px;max-height:260px;overflow:auto}
+.bubble{max-width:88%;padding:11px 14px;border-radius:13px;font-size:14px;line-height:1.6}
+.bubble.u{align-self:flex-end;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-bottom-right-radius:4px}
+.bubble.a{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bubble.a b{color:#a9bcff}
+
+.layout{display:grid;grid-template-columns:200px 1fr;gap:16px}
+@media(max-width:880px){.layout{grid-template-columns:1fr}}
+.chan{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+.chan h4{font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:1px;margin:8px 6px}
+.chan a{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;color:var(--muted);font-size:14px;cursor:pointer}
+.chan a.on{background:var(--panel2);color:var(--text)}.chan a:hover{background:var(--panel2);color:var(--text)}
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;height:440px}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:14px;padding-right:6px}
+.msg{display:flex;gap:11px}
+.av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff}
+.msg .nm{font-weight:700;font-size:14px}.msg .nm small{color:var(--muted);font-weight:400;margin-left:7px;font-size:11.5px}
+.msg .tx{font-size:14px;margin-top:2px}.msg .tx code{background:var(--panel2);padding:1px 6px;border-radius:5px;font-size:13px;color:#c4b1ff}
+.chat .input{margin-top:12px;display:flex;gap:8px}
+.chat .input input{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 13px;font-size:14px}
+.chat .input input:focus{outline:none;border-color:var(--brand)}
+
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:14px}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.rk{font-weight:800;width:34px}.rk.g1{color:var(--gold)}.rk.g2{color:#c9d1d9}.rk.g3{color:#cd7f32}
+td .u{display:flex;align-items:center;gap:10px}
+.me-row{background:rgba(108,140,255,.1)}
+.bar-cell{background:var(--panel2);border-radius:999px;height:7px;overflow:hidden;min-width:80px}.bar-cell > i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--brand))}
+
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.kpi .l{font-size:12.5px;color:var(--muted)}.kpi .v{font-size:27px;font-weight:800;margin-top:4px}.kpi .d{font-size:12px;margin-top:4px}.kpi .d.up{color:var(--green)}
+.chart-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.chart-card h3{font-size:15px;margin-bottom:14px}.chart-wrap{position:relative;height:240px}
+.streak{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap}.streak i{width:15px;height:15px;border-radius:4px;background:var(--panel2)}.streak i.a{background:var(--green)}.streak i.b{background:rgba(63,185,80,.55)}
+
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:12.5px;text-align:center}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--panel2);border:1px solid var(--line);padding:11px 18px;border-radius:11px;font-size:14px;transition:.25s;z-index:50;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.examsets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.examset{border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:12px 13px;cursor:pointer;transition:.15s}
+.examset:hover{border-color:var(--brand);transform:translateY(-2px)}
+.examset.on{border-color:var(--brand);background:linear-gradient(135deg,rgba(108,140,255,.18),rgba(139,92,246,.18))}
+.examset .t{font-weight:800;font-size:14px}
+.examset .meta{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+.examset .badge2{display:inline-block;font-size:10px;margin-top:7px;padding:1px 8px;border-radius:999px;border:1px solid var(--line)}
+.examset.gen{border-style:dashed;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--brand);font-weight:700;font-size:13px}
+.set-banner{font-size:13px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 13px;margin-bottom:14px}
+.set-banner b{color:#a9bcff}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <div class="logo" data-v="home"><span class="mark">⚒</span>LinguaForge
+      <span class="lang-pill" style="margin-left:2px"><span class="flag"><i class="k"></i><i class="r"></i><i class="y"></i></span>Goethe B1</span></div>
+    <nav class="tabs">
+      <button class="tab active" data-v="home">ホーム</button>
+      <button class="tab" data-v="exam">模擬試験</button>
+      <button class="tab" data-v="tools">AIツール</button>
+      <button class="tab" data-v="community">コミュニティ</button>
+      <button class="tab" data-v="pricing">料金</button>
+      <button class="tab" data-v="dash">ダッシュボード</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- HOME -->
+  <section class="view active" id="home">
+    <div class="hero">
+      <div class="eyebrow">Goethe-Zertifikat B1 対策プラットフォーム</div>
+      <h1>ドイツ語検定の<span class="grad">すべてのリソース</span>を、<br>AIと一つの場所に。</h1>
+      <p>本物の Modellsatz（公式模擬試験）に準拠。Lesen・Hören・Schreiben・Sprechen の4技能を、<b>大問（Teil）ごと</b>に分けて練習できます。Hörenはブラウザの独語音声で実際に再生、Schreibenは作文をAIが添削します。月間12万人が利用。</p>
+      <div class="cta">
+        <button class="btn primary" data-v="exam">▶ 模擬試験を始める</button>
+        <button class="btn ghost" data-v="tools">KI-Tools を見る</button>
+      </div>
+      <div class="statbar">
+        <div><b>120,000+</b>月間学習者</div><div><b>4</b>技能 × 全15 Teile</div><div><b>∞</b>AI生成問題</div><div><b>87%</b>合格率（受講生）</div>
+      </div>
+    </div>
+
+    <div class="sec-head"><h2>4つの試験モジュール</h2><span>各100点・60点で合格・モジュール個別受験可（公式仕様）</span></div>
+    <div class="grid g4">
+      <div class="mod lesen" data-v="exam" data-mod="lesen"><div class="ic">📖</div><h3>Lesen</h3><div class="meta">読解 · 65分 · 5 Teile</div><div class="meta">R/F・多肢選択・広告マッチング</div><div class="go">大問別に練習 →</div></div>
+      <div class="mod hoeren" data-v="exam" data-mod="hoeren"><div class="ic">🎧</div><h3>Hören</h3><div class="meta">聴解 · 40分 · 4 Teile</div><div class="meta">独語音声を実再生</div><div class="go">大問別に練習 →</div></div>
+      <div class="mod schreiben" data-v="exam" data-mod="schreiben"><div class="ic">✍️</div><h3>Schreiben</h3><div class="meta">作文 · 60分 · 3 Aufgaben</div><div class="meta">メール・意見文・正式文書</div><div class="go">大問別に練習 →</div></div>
+      <div class="mod sprechen" data-v="exam" data-mod="sprechen"><div class="ic">🎙️</div><h3>Sprechen</h3><div class="meta">会話 · 15分 · 3 Teile</div><div class="meta">計画・プレゼン・意見交換</div><div class="go">大問別に練習 →</div></div>
+    </div>
+
+    <div class="sec-head"><h2>AIツール</h2><span>書く・話すを即採点／文法を訂正／質問</span><a data-v="tools">すべて見る →</a></div>
+    <div class="grid g3">
+      <div class="tool" data-v="tools"><div class="ti">🩺</div><div><h4>作文添削</h4><p>作文をB1基準で採点・添削。誤りを修正例つきで提示。</p><span class="tag">AI採点</span></div></div>
+      <div class="tool" data-v="tools"><div class="ti">🗣️</div><div><h4>スピーキング評価</h4><p>発音・流暢さ・文法を解析しスコア化。</p><span class="tag">音声解析</span></div></div>
+      <div class="tool" data-v="tools"><div class="ti">🔧</div><div><h4>文法チェッカー</h4><p>1文を貼るだけで文法・格・語順を訂正。</p><span class="tag">即時</span></div></div>
+      <div class="tool" data-v="tools"><div class="ti">💡</div><div><h4>文章解説</h4><p>難しい独文の構造を日本語で解説。</p><span class="tag">解説</span></div></div>
+      <div class="tool" data-v="tools"><div class="ti">💬</div><div><h4>AIチューター</h4><p>わからない所をいつでも質問。例文と練習問題で回答。</p><span class="tag">24/7</span></div></div>
+      <div class="tool" data-v="exam"><div class="ti">📝</div><div><h4>模擬試験</h4><p>公式準拠の全Teileをそのまま演習。</p><span class="tag">本番形式</span></div></div>
+    </div>
+
+</section>
+
+  <!-- EXAM -->
+  <section class="view" id="exam">
+    <div class="sec-head"><h2>模擬試験</h2><span>AIが無限に生成（公式 Modellsatz 準拠）· セットを選んで練習</span></div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:10px">模試セットを選択（AIが出題傾向を学習して生成）:</div>
+    <div class="examsets" id="examsets"></div>
+    <div class="set-banner" id="set-banner"></div>
+    <div class="modtabs">
+      <div class="modtab on" data-mod="lesen">📖 Lesen</div>
+      <div class="modtab" data-mod="hoeren">🎧 Hören</div>
+      <div class="modtab" data-mod="schreiben">✍️ Schreiben</div>
+      <div class="modtab" data-mod="sprechen">🎙️ Sprechen</div>
+    </div>
+    <div class="teiltabs" id="teiltabs"></div>
+    <div id="exam-body"></div>
+  </section>
+
+  <!-- KI-TOOLS -->
+  <section class="view" id="tools">
+    <div class="sec-head"><h2>AIツール</h2><span>書く・話すを採点／文法訂正／質問</span></div>
+    <div class="grid g2">
+      <div class="card">
+        <h3 style="font-size:16px;margin-bottom:10px">🔧 文法チェッカー</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:10px">ドイツ語の1文を入力すると文法・格・語順を訂正します。</p>
+        <textarea id="gc-in" style="min-height:80px">Ich habe gestern mein Freund in die Stadt getroffen.</textarea>
+        <div class="gradebar"><button class="btn primary" id="gc-btn">訂正する</button><span class="demo-tag">デモ</span></div>
+        <div class="instr" id="gc-out" style="display:none;margin-top:14px"></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:16px;margin-bottom:10px">💡 文章解説</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:10px">難しい独文の文法を日本語で分解して解説します。</p>
+        <textarea id="se-in" style="min-height:80px">Wäre ich nicht krank gewesen, hätte ich an der Prüfung teilgenommen.</textarea>
+        <div class="gradebar"><button class="btn primary" id="se-btn">解説する</button><span class="demo-tag">デモ</span></div>
+        <div class="instr" id="se-out" style="display:none;margin-top:14px"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3 style="font-size:16px;margin-bottom:8px">💬 AIチューター チャット</h3>
+      <p style="font-size:13px;color:var(--muted)">ドイツ語B1の文法・語彙、何でも質問してください。</p>
+      <div class="qa" id="qa"><div class="bubble a"><b>AIチューター:</b> 例「dass と weil の違いは？」「Konjunktiv II はいつ使う？」など、キーワードを含めて聞いてください。</div></div>
+      <div class="ask"><input id="ask-in" placeholder="例: Passiv の作り方は？" /><button class="btn primary" id="ask-btn">送信</button></div>
+    </div>
+  </section>
+
+  <!-- COMMUNITY -->
+  <section class="view" id="community">
+    <div class="sec-head"><h2>コミュニティ & ランキング</h2><span>同じ試験を目指す学習者と交流／毎日の試験イベント</span></div>
+    <div class="layout" style="margin-bottom:16px">
+      <div class="chan">
+        <h4><span class="flag" style="vertical-align:middle"><i class="k"></i><i class="r"></i><i class="y"></i></span> Deutsch サーバー</h4>
+        <a class="on"># deutsch-b1</a><a># grammatik-fragen</a><a># pruefung-goethe</a><a># wortschatz-tipps</a><a># sprachpartner</a>
+        <h4>音声</h4><a>🔊 Sprechübung A</a><a>🔊 Stammtisch</a>
+      </div>
+      <div class="chat">
+        <div class="msgs" id="msgs">
+          <div class="msg"><div class="av" style="background:#e0533d">M</div><div><div class="nm">Mika <small>14:02</small></div><div class="tx">Goethe B1の <code>obwohl</code> と <code>trotzdem</code> っていつも混乱する😵 違い教えて〜</div></div></div>
+          <div class="msg"><div class="av" style="background:#6c8cff">L</div><div><div class="nm">Lukas_DE <small>14:05</small></div><div class="tx"><code>obwohl</code> は従属接続詞で動詞が文末: „Obwohl es regnet, gehe ich.“ <code>trotzdem</code> は副詞で文頭なら動詞が2番目: „Es regnet. Trotzdem gehe ich.“</div></div></div>
+          <div class="msg"><div class="av" style="background:#3fb950">A</div><div><div class="nm">Anya <small>14:07</small></div><div class="tx">なるほど語順か！Lesen Teil 4 の Leserbriefe、Ja/Nein 全部正解🎉</div></div></div>
+          <div class="msg"><div class="av" style="background:#8b5cf6">S</div><div><div class="nm">Sven <small>14:11</small></div><div class="tx">来月 Goethe B1 受けます。Hören Teil 4 の Zuordnung が難しい…誰が言ったか聞き分けるコツある？</div></div></div>
+          <div class="msg"><div class="av" style="background:#e3b341">Y</div><div><div class="nm">Yuki <small>14:15</small></div><div class="tx">話者の立場で整理すると楽だよ。Schneider＝反対派、Bader＝賛成派、で振り分けると当たる！</div></div></div>
+        </div>
+        <div class="input"><input id="chat-in" placeholder="#deutsch-b1 にメッセージ…" /><button class="btn primary" id="chat-send">送信</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:16px;margin-bottom:6px">🏆 今日の試験イベント — Tägliche Prüfung（学習量 × 正答率）</h3>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px">毎日 20:00 に新しい模試を出題。スコアでランキング更新。</p>
+      <table><thead><tr><th>順位</th><th>学習者</th><th>XP</th><th>正答率</th><th>学習時間</th><th>連続</th></tr></thead><tbody id="lb"></tbody></table>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="view" id="pricing">
+    <div class="sec-head"><h2>料金プラン</h2><span>個人・教育機関の両方に対応</span></div>
+    <div class="grid g3">
+      <div class="price"><h3>Free</h3><div class="amt">¥0</div><ul><li>1日5問までのAI演習</li><li>基本の文法解説</li><li>コミュニティ閲覧</li></ul><button class="btn ghost" style="width:100%">今すぐ始める</button></div>
+      <div class="price feat"><div class="pop">人気</div><h3>Premium（個人）</h3><div class="amt">¥1,980<small> / 月</small></div><ul><li>AI演習・添削が<b style="color:#fff">無制限</b></li><li>作文/スピーキング採点</li><li>模擬試験を<b style="color:#fff">無限に生成</b></li><li>弱点分析・ランキング全機能</li></ul><button class="btn primary" style="width:100%">Premium にする</button></div>
+      <div class="price"><h3>教育機関ライセンス</h3><div class="amt">要見積<small> / 年</small></div><ul><li>大学・語学学校向け一括導入</li><li>クラス進捗ダッシュボード</li><li>独自試験データの学習</li><li>SSO・請求書対応</li></ul><button class="btn ghost" style="width:100%">問い合わせる</button></div>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin-top:16px">※ 料金は税込。年額プランは2か月分お得。教育機関向けは利用人数に応じてお見積りします。</p>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section class="view" id="dash">
+    <div class="sec-head"><h2>学習ダッシュボード</h2><span>進捗・正答率・学習量を可視化</span></div>
+    <div class="grid g4" style="margin-bottom:16px">
+      <div class="kpi"><div class="l">連続学習</div><div class="v">23 <span style="font-size:15px">日</span></div><div class="d up">🔥 自己ベスト更新中</div></div>
+      <div class="kpi"><div class="l">累計演習数</div><div class="v">1,284</div><div class="d up">↑ 今週 +112</div></div>
+      <div class="kpi"><div class="l">総合正答率</div><div class="v">87%</div><div class="d up">↑ +4pt（先週比）</div></div>
+      <div class="kpi"><div class="l">B1模試 予測スコア</div><div class="v">78<span style="font-size:15px">/100</span></div><div class="d up">合格ライン 60 を突破</div></div>
+    </div>
+    <div class="grid g2" style="margin-bottom:16px">
+      <div class="chart-card"><h3>週間学習量（分）</h3><div class="chart-wrap"><canvas id="c-minutes"></canvas></div></div>
+      <div class="chart-card"><h3>正答率の推移（%）</h3><div class="chart-wrap"><canvas id="c-rate"></canvas></div></div>
+    </div>
+    <div class="grid g2">
+      <div class="chart-card"><h3>モジュール別 習熟度</h3><div class="chart-wrap"><canvas id="c-skill"></canvas></div></div>
+      <div class="chart-card">
+        <h3>学習カレンダー（直近5週間）</h3><div class="streak" id="cal"></div>
+        <p style="font-size:13px;color:var(--muted);margin-top:14px">Lesen <b style="color:var(--text)">91%</b> ・ Hören <b style="color:var(--text)">86%</b> ・ Schreiben <b style="color:var(--text)">79%</b> ・ Sprechen <b style="color:var(--text)">74%</b></p>
+        <p style="font-size:13px;color:var(--muted);margin-top:8px">次の目標: <b style="color:#a9bcff">全モジュール 80% 突破</b></p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>LinguaForge — Goethe-Zertifikat B1 対策 AIリソースハブ（プロトタイプ）<br>※問題は公式 Goethe/ÖSD Zertifikat B1 Modellsatz に基づく学習用デモ。AI採点はサンプル応答です。</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =================== DATA (Goethe B1 Modellsatz) =================== */
+const RF=['Richtig','Falsch'];
+const LESEN=[
+{teil:1,time:'10分',type:'rf',titel:'Korrespondenz lesen',
+ instr:'Lesen Sie den Blog-Eintrag und die Aufgaben 1–6. Sind die Aussagen <b>Richtig</b> oder <b>Falsch</b>?',
+ text:`<h4>SusannesAlltags Blog.at — Donnerstag, den 23. Juni</h4>
+ <p>Was mir heute passiert ist, das glaubt mir keiner: Als ich zu Mittag nichts ahnend in der Küche beim Kochen stand, läutete mein Handy. Eine Frauenstimme erklärte mir, dass meine Brieftasche in der Bankfiliale abgegeben worden war und ich sie dort abholen könnte. Mir wurde ganz heiß – mir war noch gar nicht aufgefallen, dass sie fehlte. Und ich hatte ja auch noch relativ viel Bargeld eingesteckt!</p>
+ <p>Schnell holte ich meine Handtasche hervor und suchte nach der Brieftasche. Es stimmte! Auch nach längerem Kramen konnte ich sie nicht finden. Mein Geld war tatsächlich verschwunden! Ich machte mich also auf den Weg zur Bank und überlegte, wo ich meine Brieftasche liegen gelassen hatte: Sicherlich im Supermarkt an der Kasse.</p>
+ <p>Die Bankangestellte teilte mir mit, dass ein junger Mann die Brieftasche abgegeben hatte. Er hatte sie auf dem Parkplatz vor dem Supermarkt gefunden und wollte sie eigentlich ins Fundbüro bringen. Der Weg dorthin war ihm zu weit, und so suchte er nach einer anderen Möglichkeit. Er war so clever, dass er auf der Bankomatkarte nach dem Namen meiner Bank suchte und in die nächste Filiale fuhr. Dank der Computervernetzung konnte meine Telefonnummer schnell herausgefunden werden.</p>
+ <p>Zum Glück war alles noch da! Ich bin sooo froh, dass diese Episode so gut ausgegangen ist. Nun weiß ich leider gar nicht, wie ich dem ehrlichen Finder danken kann. Vielleicht liest er ja diesen Blogeintrag: „Vielen, vielen Dank, lieber Finder!“</p>`,
+ items:[
+  {q:'Erst durch den Anruf bemerkte Susanne das Fehlen ihrer Brieftasche.',a:0,exp:'„mir war noch gar nicht aufgefallen, dass sie fehlte“ → 電話で初めて気づいた。'},
+  {q:'Susanne glaubte, die Brieftasche beim Bezahlen vergessen zu haben.',a:0,exp:'„Sicherlich im Supermarkt an der Kasse“＝レジ＝支払い時。'},
+  {q:'Der Finder hatte die Brieftasche ins Fundbüro gebracht.',a:1,exp:'„Der Weg dorthin war ihm zu weit“ → 遺失物係には持って行っていない。'},
+  {q:'Die Telefonnummer der Bank war in der Brieftasche.',a:1,exp:'銀行が連絡先を持っていた。財布の中ではない。'},
+  {q:'In Susannes Brieftasche fehlte nichts.',a:0,exp:'„Zum Glück war alles noch da!“'},
+  {q:'Susanne konnte dem Finder persönlich für seine Ehrlichkeit danken.',a:1,exp:'„ich weiß leider gar nicht, wie ich danken kann“ → 直接お礼は言えていない。'}
+ ]},
+{teil:2,time:'20分',type:'mc',titel:'Information und Argumentation verstehen',
+ instr:'Lesen Sie die beiden Pressetexte und wählen Sie bei jeder Aufgabe a, b oder c.',
+ text:`<div class="src">aus einer deutschen Zeitung</div><h4>Ein Dorf für grüne Energie</h4>
+ <p>Das Dorf Feldheim in Brandenburg macht sich unabhängig von Öl und Kohle. Seit Kurzem deckt das Dorf seinen kompletten Strombedarf und drei Viertel des Wärmebedarfs durch moderne Energien. „Das funktioniert mithilfe einer modernen Anlage für Bio-Gas“, erklärt der Diplom-Physiker Eckhard Meier. Ein Motor verbrennt das Gas und erzeugt Wärme; der Motor treibt einen Generator an, der Strom produziert.</p>
+ <p>Entstanden ist die Idee des „Bio-Energiedorfs“ an der Universität Göttingen. Ziel der Wissenschaftler war es zu zeigen, dass es möglich ist, ein Dorf komplett mit erneuerbaren Energien zu versorgen. Tatsächlich erzeugt die Anlage jährlich doppelt so viel Strom, wie die Gemeinde verbraucht. Passt das Konzept auch für andere Dörfer? „Im Prinzip schon“, meint Meier. Der Raumbedarf ist gering. Man benötigt allerdings vor allem eines: aktive und begeisterte Einwohner!</p>
+ <hr><div class="src">aus einer Schweizer Broschüre</div><h4>Tour durch Murtens Geschichte</h4>
+ <p>Mit der Rundfahrt „Zeitreise per Velo“ können Touristen das Städtchen Murten und seine Geschichte sportlich neu entdecken. Die Tour startet am Bahnhof, wo die Teilnehmer auf das eigene oder ein gemietetes Velo steigen. Die weniger Sportlichen steigen aufs Elektro-Velo, das ebenfalls am Bahnhof gemietet werden kann.</p>
+ <p>„Mit der Velorundfahrt für Gruppen wollen wir unser Angebot für aktive Radfahrer erweitern“, sagt der Geschäftsführer von Murten Tourismus. Damit soll das Gebiet für Velo-Touristen interessant gemacht und der Trend zum E-Bike unterstützt werden.</p>`,
+ items:[
+  {q:'In diesem Text (Feldheim) geht es um …',opts:['die neue Technologie von Eckhard Meier.','die umweltfreundliche Stromproduktion in Feldheim.','einen Studiengang an der Universität Göttingen.'],a:1,exp:'村が再生可能エネルギーで自給する話。'},
+  {q:'Die Wissenschaftler wollten zeigen, dass …',opts:['ein ganzes Dorf von modernen Energien leben kann.','eine Bio-Gasanlage mehr Strom produziert, als ein Dorf braucht.','man größere Mengen Strom sparen kann.'],a:0,exp:'„ein Dorf komplett mit erneuerbaren Energien zu versorgen“。'},
+  {q:'Damit die Idee auch in anderen Dörfern funktioniert, …',opts:['benötigt man viel Geld.','braucht man genug Platz für die Technik.','muss die Bevölkerung dafür sein.'],a:2,exp:'„aktive und begeisterte Einwohner!“'},
+  {q:'In diesem Text (Murten) geht es darum, dass …',opts:['die Geschichte von Murten neu erzählt wird.','es ein neues Tourismus-Angebot gibt.','man in Murten neue Velo-Wege bauen will.'],a:1,exp:'新しい観光ツアーの紹介。'},
+  {q:'Für die Rundfahrt …',opts:['braucht man ein eigenes Velo.','muss man nicht sportlich sein.','sollte man mit der Bahn anreisen.'],a:1,exp:'E-Veloがあるので運動が得意でなくてよい。'},
+  {q:'Der Geschäftsführer will, dass …',opts:['es mehr Stadtführungen für Gruppen gibt.','die Leute normale Velos statt Elektro-Velos benutzen.','mehr Velo-Touristen in die Region kommen.'],a:2,exp:'„Angebot für aktive Radfahrer erweitern / Gebiet für Velo-Touristen interessant machen“。'}
+ ]},
+{teil:3,time:'10分',type:'match',titel:'Zur Orientierung lesen — Anzeigen',
+ instr:'Nach dem Deutschkurs suchen Kolleg/innen Möglichkeiten zum Weiterlernen. Welche Anzeige (A–J) passt zu welcher Situation? Jede Anzeige nur einmal. Gibt es keine passende Anzeige, wählen Sie <b>0</b>. (Beispiel: Mario sucht Sommersprachkurs in Wien → <b>J</b>)',
+ ads:[
+  ['A','Trainingsprogramm Deutsch','Deutsch im Internet lernen — gratis Lernportal mit 10 Kurslektionen, Grammatik-Erklärungen, alle Übungen online.'],
+  ['B','Schweizer Autoren, leicht gemacht','Vereinfachte Originalversionen von Kurzgeschichten, Romanen und Gedichten für Deutschlerner.'],
+  ['C','DIGITAL LEARNING','Computerprogramm für Büromanagement und Buchhaltung in deutscher Sprache.'],
+  ['D','Deutsch in Linz','Intensivkurse; Kurse für Berufstätige mit flexiblen Kurszeiten (Termine nach Wunsch).'],
+  ['E','Verlag sucht Lektor/in','Stelle für Auswahl und Korrektur von Werken junger Autoren.'],
+  ['F','Deutsch erLesen','Magazin, erscheint monatlich, mit aktuellen Originalartikeln aus der deutschen Presse.'],
+  ['G','Sprachschule ORION sucht Trainer/in','Stelle (Vollzeit), Niveaus A1–C1.'],
+  ['H','Job & Sprache-Net','Jobs für Deutschlernende in Hotel und Restaurant; Unterkunft/Verpflegung übernommen.'],
+  ['I','Deutsch in der Schweiz','Intensivkurse, Schreibkurse (auch als Fernstudium!), Sommerkurse — nur Tageskurse.'],
+  ['J','Sprache und Kultur in Wien','Deutschkurse ganzjährig, Spezialangebote für den Sommer.']
+ ],
+ items:[
+  {q:'Leon möchte im Sommer im Tourismus-Bereich arbeiten, um sein Deutsch zu verbessern.',a:'H',exp:'H: Jobs in Hotel/Restaurant für Deutschlernende.'},
+  {q:'Giovanna sucht deutsche Hörbücher, damit sie unterwegs Deutsch lernen kann.',a:'0',exp:'Hörbücher を直接売る広告はない → 0（該当なし）。'},
+  {q:'Mirjeta hat keine Zeit für einen Kurs, möchte sich aber regelmäßig über Neuigkeiten aus Deutschland informieren.',a:'F',exp:'F: 月刊誌でドイツの最新記事。'},
+  {q:'Maria möchte am Computer Deutsch lernen.',a:'A',exp:'A: オンライン学習ポータル。'},
+  {q:'Susan liest am liebsten Literatur, wenn die Texte nicht zu schwierig sind.',a:'B',exp:'B: やさしくした文学作品。'},
+  {q:'Miroslav will den schriftlichen Ausdruck verbessern, weil er im Studium viel schreiben muss.',a:'I',exp:'I: Schreibkurse（作文コース）。'},
+  {q:'Juan kann nur am Abend einen Kurs besuchen.',a:'D',exp:'D: 就業者向けで時間が柔軟（Termine nach Wunsch）。'}
+ ]},
+{teil:4,time:'15分',type:'jn',titel:'Meinungen verstehen — Leserbriefe',
+ instr:'Kommentare zum Verbot von „Killerspielen“. Ist die Person <b>für ein Verbot</b>? (Ja / Nein). Beispiel: Niko → <b>Ja</b>.',
+ text:`<p><b>Stefan (19):</b> Ich könnte mir vorstellen, dass ein Verbot die gegenteilige Wirkung hätte, denn ein verbotenes Spiel ist noch interessanter. Außerdem ist es gar nicht möglich, alle abzuschaffen.</p>
+ <p><b>Dagmar (23):</b> Wer entscheidet, welche Spiele man nicht braucht? Viel wichtiger ist, dass Jugendliche lernen, zwischen virtueller und realer Gewalt zu unterscheiden!</p>
+ <p><b>Kathleen (49):</b> „Töten auf Probe“ als Freizeitbeschäftigung — wie zynisch! Diese Gleichgültigkeit muss man stoppen, und zwar schnell.</p>
+ <p><b>Marius (34):</b> Ich spiele solche Spiele zum Ausgleich. Es wäre besser, die Altersbeschränkung auf 18 Jahre festzulegen und strikt einzuhalten.</p>
+ <p><b>Jonny (21):</b> „Killerspiele“ machen aggressiv und abhängig; man wird zum Nachahmungstäter. Man sollte endlich etwas dagegen tun.</p>
+ <p><b>Robert (18):</b> Meist spielt man im Team — das stärkt den Teamgeist, und die Taktik steht im Vordergrund. So wird logisches Denken gefördert!</p>
+ <p><b>Marinette (38):</b> Gewisse Dinge können einen Menschen zu etwas bringen, das er sonst nicht tut. Deshalb scheint mir ein Verbot sinnvoll.</p>`,
+ jnLabels:['Ja','Nein'],
+ items:[
+  {q:'Stefan',a:1,exp:'Verbot wäre kontraproduktiv → 反対（Nein）。'},
+  {q:'Dagmar',a:1,exp:'禁止より「区別を学ぶこと」が大切 → Nein。'},
+  {q:'Kathleen',a:0,exp:'„muss man stoppen“ → 賛成（Ja）。'},
+  {q:'Marius',a:1,exp:'年齢制限を支持、禁止ではない → Nein。'},
+  {q:'Jonny',a:0,exp:'„endlich etwas dagegen tun“ → Ja。'},
+  {q:'Robert',a:1,exp:'チーム精神・論理的思考を促す → Nein。'},
+  {q:'Marinette',a:0,exp:'„ein Verbot sinnvoll“ → Ja。'}
+ ]},
+{teil:5,time:'10分',type:'mc',titel:'Schriftliche Anweisung verstehen — Hausordnung',
+ instr:'Sie informieren sich über die Hausordnung des Berufsbildungszentrums BZW. Wählen Sie a, b oder c.',
+ text:`<h4>HAUSORDNUNG (Auszug)</h4>
+ <p><b>Ordnung:</b> Außerhalb der Unterrichtszeiten dürfen sich Lernende nicht in den Klassenräumen aufhalten. Es ist untersagt, in den Klassenräumen etwas an die Wände zu kleben oder zu schreiben und Schulmöbel in andere Räume zu bringen.</p>
+ <p><b>Alkohol:</b> Der Konsum von Alkohol ist auf dem gesamten Schulareal verboten. In Ausnahmefällen kann die Schulleitung den Konsum von Alkohol erlauben.</p>
+ <p><b>Diebstahl:</b> Die Schule stellt den Lernenden und Mitarbeitenden kostenlos Schließfächer zur Verfügung. Für verlorene Schlüssel wird eine Gebühr von 50,- Euro erhoben.</p>
+ <p><b>Parkplätze:</b> Fahrräder müssen in den dafür vorgesehenen Fahrradkeller gebracht und abgeschlossen werden. Mopeds und Motorräder sind auf dem Schulareal nicht erlaubt.</p>`,
+ items:[
+  {q:'Schüler …',opts:['dürfen keine Fahrräder mit zur Schule bringen.','dürfen ihre Fahrräder auf den Schulhof stellen.','müssen ihre Fahrräder in einen speziellen Raum stellen.'],a:2,exp:'„Fahrradkeller“＝専用の部屋。'},
+  {q:'Für die Klassenräume gilt:',opts:['Schüler dürfen keine Poster aufhängen.','Schüler müssen dort selber aufräumen.','Schüler können dort nach dem Unterricht lernen.'],a:0,exp:'„etwas an die Wände zu kleben … untersagt“。'},
+  {q:'Um die Schließfächer benutzen zu können, muss man …',opts:['einen Schlüssel im Sekretariat verlangen.','einmalig 50,- Euro zahlen.','Schüler sein oder im BZW arbeiten.'],a:2,exp:'Lernende/Mitarbeitende に無料。50€は鍵紛失時。'},
+  {q:'Das Trinken von Alkohol …',opts:['kann von der Schulleitung genehmigt werden.','muss der Lehrperson gemeldet werden.','ist ohne Ausnahme verboten.'],a:0,exp:'„In Ausnahmefällen kann die Schulleitung … erlauben“。'}
+ ]}
+];
+
+const HOEREN=[
+{teil:1,type:'mix',titel:'Ankündigungen, Durchsagen & Anweisungen',
+ instr:'Fünf kurze Texte, jeweils zweimal gehört. Zu jedem Text lösen Sie zwei Aufgaben (Richtig/Falsch und a/b/c). ▶ で独語音声を再生します。',
+ audio:`Nummer 1. Sie hören eine Nachricht auf dem Anrufbeantworter. Hallo Frau Stein, hier ist die Praxis Dr. Becker. Es geht um Ihre Grippe-Impfung. Frau Dr. Becker muss zu einer Operation. Könnten Sie vielleicht auch am Freitag um 14 Uhr kommen? Das ist dann noch in diesem Quartal. Sie müssten also die zehn Euro Praxisgebühr nicht zahlen. Geben Sie mir bitte heute noch Bescheid, ob Sie Zeit haben. Ach, und Ihre Chipkarte ist bei uns, Sie haben sie letztes Mal vergessen. Auf Wiederhören.
+ Nummer 2. Hallo Frau Brahms, Ulf Thomas hier von der HGB-Versicherung. Sie haben sich bei uns als Verkaufsleiterin beworben, doch leider fehlen in Ihren Unterlagen zwei Zeugnisse, die für die Bewerbung sehr wichtig sind. Es geht um die Zertifikate für die Computer- und Englischkurse. Ich bitte Sie, diese Unterlagen so schnell wie möglich zu schicken. Vielen Dank!
+ Nummer 3. Achtung Autofahrer. Auf der Autobahn A8 Stuttgart Richtung München hat sich ein Unfall ereignet. Momentan ist der rechte Fahrstreifen blockiert, 12 Kilometer Stau. Im Stadtgebiet München kommt es aufgrund des starken Berufsverkehrs zu Behinderungen. Stau auch am Richard-Strauss-Tunnel wegen einer Baustelle.
+ Nummer 4. Gleis 13, Einfahrt des Interregios nach Bern, Abfahrt um 8 Uhr 34. Eine wichtige Information für die Passagiere nach Genf: Der Intercity um 8.45 fällt wegen einer Weichenstörung aus. Die nächstmögliche Verbindung nach Genf ist über Lausanne um 9.45 von Gleis 11. Wir danken für Ihr Verständnis.
+ Nummer 5. Und hier die Wetteraussichten: In der Nacht zum Freitag ist es im Westen meist trocken. Sonst ziehen von Süddeutschland her kräftige Regengüsse und Gewitter von Thüringen bis an die Elbe im Osten. Dort kann es zu schweren Unwettern kommen, die Temperaturen sinken auf 17 bis 12 Grad. Achtung: Sturmböen in Gewittergebieten im Osten.`,
+ items:[
+  {q:'Text 1: Der Termin von Frau Stein wird verschoben.',type:'rf',a:0,exp:'Freitag 14 Uhr als Alternative → 変更（Richtig）。'},
+  {q:'Text 1: Frau Stein soll …',type:'mc',opts:['die Chipkarte mitbringen.','zehn Euro bezahlen.','zurückrufen.'],a:2,exp:'„Geben Sie mir heute noch Bescheid“＝折り返す。'},
+  {q:'Text 2: Herr Thomas informiert über neue Versicherungstarife.',type:'rf',a:1,exp:'実際は応募書類の不足の話 → Falsch。'},
+  {q:'Text 2: Herr Thomas …',type:'mc',opts:['möchte einen neuen Vertrag abschließen.','braucht Zeugnisse von Frau Brahms.','ruft später noch einmal an.'],a:1,exp:'„fehlen zwei Zeugnisse“。'},
+  {q:'Text 3: Sie hören Veranstaltungstipps für München.',type:'rf',a:1,exp:'交通情報 → Falsch。'},
+  {q:'Text 3: Auf der Autobahn gibt es Stau wegen …',type:'mc',opts:['einer Baustelle.','des Berufsverkehrs.','eines Unfalls.'],a:2,exp:'Autobahn＝事故（Unfall）。Baustelleはトンネル、Berufsverkehrは市内。'},
+  {q:'Text 4: Sie hören eine Information für eine Reisegruppe.',type:'rf',a:1,exp:'駅のホーム放送（乗客向け）→ Falsch。'},
+  {q:'Text 4: Welcher Zug fällt aus? Der Zug nach …',type:'mc',opts:['Bern.','Genf.','Lausanne.'],a:1,exp:'„Intercity nach Genf fällt aus“。'},
+  {q:'Text 5: Das Wetter wird im Osten Deutschlands besser.',type:'rf',a:1,exp:'東部は悪天候・突風 → Falsch。'},
+  {q:'Text 5: Vorausgesagt werden …',type:'mc',opts:['Gewitter an der Elbe.','Temperaturen unter 10 Grad.','starke Regenfälle im Westen.'],a:0,exp:'„Gewitter … bis an die Elbe“。'}
+ ]},
+{teil:2,type:'mc',titel:'Als Zuhörer im Publikum verstehen — Museumsführung',
+ instr:'Ein Text, einmal gehört. Führung durch das Münchner Stadtmuseum. Wählen Sie a, b oder c.',
+ audio:`Sie nehmen an einer Führung durch das Münchner Stadtmuseum teil. Ich freue mich, Sie hier begrüßen zu dürfen. Mein Name ist Jan Kiefer. Wir haben Glück: Aufgrund des wunderschönen Frühlingswetters sind die meisten Leute heute eher im Biergarten, und wir haben das Museum fast ganz für uns. So wie jetzt ist es hier wirklich selten; normalerweise herrscht ein ziemliches Gedränge. Unser Rundgang dauert ungefähr zweieinhalb Stunden. Wir besuchen zunächst gemeinsam die Hauptausstellung, die heute von besonderem Interesse ist. Danach können Sie die Sonderausstellung im zweiten Stock besuchen. Um 16 Uhr treffen wir uns alle wieder hier im Eingangsbereich, direkt gegenüber dem Café. Ihre Taschen können Sie an der Garderobe abgeben. Wir wollen der Frage, wofür München steht, vor allem historisch nachgehen und sehen, welche Ereignisse München zu dem gemacht haben, was es heute ist. Im Anschluss sollten Sie einen der schönen Biergärten besuchen, die es hier überall gibt.`,
+ items:[
+  {q:'Das Museum ist …',opts:['sehr voll.','teilweise geschlossen.','ziemlich leer.'],a:2,exp:'„fast ganz für uns“。'},
+  {q:'Was zeigt der Museumsführer den Touristen?',opts:['alle Ausstellungen','die Hauptausstellung','die Sonderausstellungen'],a:1,exp:'„zunächst gemeinsam die Hauptausstellung“。'},
+  {q:'Wo ist der Treffpunkt am Nachmittag?',opts:['am Eingang','an der Garderobe','im Café'],a:0,exp:'„Um 16 Uhr … hier im Eingangsbereich“。'},
+  {q:'Die Ausstellung beschäftigt sich mit …',opts:['dem Oktoberfest.','der bayerischen Küche.','der Geschichte Münchens.'],a:2,exp:'„historisch nachgehen“。'},
+  {q:'Der Museumsführer empfiehlt einen …',opts:['Restaurantbesuch.','Cafébesuch.','Biergartenbesuch.'],a:2,exp:'„einen der schönen Biergärten besuchen“。'}
+ ]},
+{teil:3,type:'rf',titel:'Gespräche zwischen Muttersprachlern — Fest',
+ instr:'Ein Gespräch, einmal gehört. An einer Bushaltestelle unterhalten sich Florian und Nadia über ein Fest. Richtig oder Falsch?',
+ audio:`Florian: Hallo Nadia! Du wolltest ja am Samstag zu einem Fest. Nadia: Ja, ein Geburtstagsfest. Anna, die Freundin meiner Mutter, wurde 50. Ihr Mann ist Diplomat, und die beiden haben ein großes Fest gemacht, an die 60 Leute. Florian: Schön? Nadia: Ja, ein richtiges Traumhaus: eine große Eingangshalle, wunderschöne alte Möbel, eine riesige Terrasse. Florian: Und deine Mutter? Nadia: Ja, sie musste mich allen vorstellen: „Das ist meine Tochter, sie studiert Medienwissenschaft in Wien, sie will später zum Fernsehen.“ Ganz schön peinlich. Florian: Und das Essen? Nadia: Vom Feinsten — ein kaltes Buffet und mehrere Hauptgerichte. Aber das Beste war die Musik. Der Klavierspieler war genial. Ich habe mich neben das Klavier gesetzt, und er fragte, ob ich auch Musik mache. Nach zwei Stunden brauchte er eine Pause und meinte, ich solle etwas vorspielen. Ich habe ein paar klassische Lieder gespielt; dann wollte ein Gast Jazz hören — zum Glück kam genau da der Pianist zurück! Als wir nach Mitternacht gingen, spielte er immer noch Jazz.`,
+ items:[
+  {q:'Bei dem Fest wurde der Geburtstag von Annas Mann gefeiert.',a:1,exp:'Annaが50歳に → Falsch。'},
+  {q:'Nadia ist vom Haus der Gastgeber begeistert.',a:0,exp:'„ein richtiges Traumhaus“ → Richtig。'},
+  {q:'Nadia arbeitet beim Fernsehen.',a:1,exp:'まだ学生、将来テレビ志望 → Falsch。'},
+  {q:'Das Essen war ausgezeichnet.',a:0,exp:'„vom Feinsten“ → Richtig。'},
+  {q:'Nadia hat zusammen mit dem Musiker gespielt.',a:1,exp:'休憩中に一人で演奏 → Falsch。'},
+  {q:'Nadia hat auch Jazz gespielt.',a:1,exp:'クラシックのみ。Jazzはピアニスト → Falsch。'},
+  {q:'Das Fest dauerte bis nach 12 Uhr nachts.',a:0,exp:'„nach Mitternacht gingen“ → Richtig。'}
+ ]},
+{teil:4,type:'zuordnen',titel:'Radiodiskussion — Wer sagt was?',
+ instr:'Eine Diskussion, zweimal gehört. Ordnen Sie zu: <b>Moderator</b>, <b>Frau Schneider</b> (gegen Krippe) oder <b>Herr Bader</b> (für Krippe)? Beispiel: „Die ersten drei Jahre sind wichtig“ → Frau Schneider.',
+ audio:`Diskussion am Abend. Thema: Sollen kleine Kinder in die Kinderkrippe gehen? Frau Schneider hat zwei Kinder zu Hause; Herr Baders Zwillinge gehen in die Krippe. Frau Schneider: Die ersten drei Jahre sind für ein Kind von großer Bedeutung; Kinder brauchen eine feste Bezugsperson. Das soziale Miteinander lernen die Kinder sowieso später. Herr Bader: Unsere Kinder lernen, dass sie auch auf andere hören müssen — gut für ihr soziales Verhalten. Weder meine Frau noch ich können drei Jahre aus dem Beruf aussteigen; sonst verliert man alles, was man sich erarbeitet hat. Warum kann man nicht beides haben, Kinder und Arbeit? Die Kinder sollen lernen, alleine etwas zu machen und sich nur an Erwachsene zu wenden, wenn sie etwas brauchen. Moderator: Ein Vorteil einer Kindertagesstätte ist, dass die Kinder Erfahrungen machen, die Eltern zu Hause vielleicht nicht bieten können. Frau Schneider: Bei so vielen Kindern haben die Erzieherinnen kaum Zeit für das einzelne Kind — drei Erzieherinnen für zwölf Kinder. In mancher Kindertagesstätte fehlen inzwischen die finanziellen Mittel. Wer nicht genug Geld hat, soll trotzdem Kinder kriegen können, daher würde ich den Bau von Krippen nicht ablehnen.`,
+ zLabels:['Moderator','Frau Schneider','Herr Bader'],
+ items:[
+  {q:'Kinder lernen soziales Verhalten erst ab einem bestimmten Alter.',a:1,exp:'Schneider: „das soziale Miteinander lernen die Kinder sowieso später“。'},
+  {q:'Für den Erfolg im Beruf ist es wichtig, immer zu arbeiten.',a:2,exp:'Bader: 3年離職すると築いたものを失う。'},
+  {q:'Es ist möglich, Kinder zu haben und auch zu arbeiten.',a:2,exp:'Bader: „Warum kann man nicht beides haben?“'},
+  {q:'In der Krippe lernen Kinder andere Dinge als zu Hause.',a:0,exp:'Moderator: „Erfahrungen, die Eltern zu Hause nicht bieten können“。'},
+  {q:'In Krippen müssen Erzieherinnen viele Kinder gleichzeitig betreuen.',a:1,exp:'Schneider: „drei Erzieherinnen für zwölf Kinder“。'},
+  {q:'Kinder sollen lernen, sich auch mal alleine zu beschäftigen.',a:2,exp:'Bader: „alleine etwas zu machen“。'},
+  {q:'Manche Kindertagesstätten haben zu wenig Geld.',a:1,exp:'Schneider: „fehlen die finanziellen Mittel“。'},
+  {q:'Auch Familien mit wenig Geld sollen Kinder haben können.',a:1,exp:'Schneider: „Wer nicht genug Geld hat, soll trotzdem Kinder kriegen können“。'}
+ ]}
+];
+
+const SCHREIBEN=[
+{auf:1,time:'20分',woerter:'ca. 80 Wörter',titel:'Persönliche Mitteilung (E-Mail)',
+ prompt:`Sie haben vor einer Woche Ihren Geburtstag gefeiert. Ein Freund / eine Freundin konnte nicht kommen, weil er/sie krank war. Schreiben Sie eine E-Mail.`,
+ punkte:['Beschreiben Sie: Wie war die Feier?','Begründen Sie: Welches Geschenk finden Sie besonders toll und warum?','Machen Sie einen Vorschlag für ein Treffen.'],
+ pre:`Liebe Anna,
+danke für die Einladung zu deine Geburtstag. Ich freue mich sehr das ich kommen kann. Ich bringe ein Kuchen mit, weil du magst Schokolade. Kannst du sagen mir wann beginnt die Party? Ich will nicht zu spät kommen.
+Bis bald, Maria`,
+ sample:`Liebe Anna,
+wie geht es dir? Bist du wieder gesund? Ohne dich war meine Feier leider nicht so lustig! Ich habe nicht viele Freunde eingeladen. Wir haben meinen Geburtstag an Bord eines Schiffes gefeiert. Es war sehr spannend, aufs Meer hinauszufahren und dort zu schwimmen.
+Ich habe auch viele Geschenke bekommen, aber eins war besonders toll: ein Lied von meinem Freund Nikolay. Er hat es selbst geschrieben! Ich finde es originell.
+Sei nicht traurig, dass du nicht kommen konntest. Möchtest du am Wochenende mit mir ins Kino gehen? Ich würde dich gern sehen.
+Bis bald! Deine Polina
+（出典: Goethe B1 Modellsatz「Leistungsbeispiel」B1相当の解答例を整えた版）`},
+{auf:2,time:'25分',woerter:'ca. 80 Wörter',titel:'Meinung äußern (Diskussionsbeitrag)',
+ prompt:`Sie haben eine Diskussionssendung zum Thema „Persönliche Kontakte und Internet“ gesehen. Im Online-Gästebuch finden Sie diese Meinung. Schreiben Sie Ihre eigene Meinung zum Thema.`,
+ quote:`„Ich finde es schlimm, dass persönliche Treffen immer seltener werden. Freunde wohnen oft weit auseinander. Da ist man froh über das Internet. Aber Kontakte im Internet können doch persönliche Treffen nicht ersetzen!“ — Tanja`,
+ punkte:['Nehmen Sie Stellung zu der Aussage.','Nennen Sie Vor- und Nachteile.','Begründen Sie Ihre Meinung mit Beispielen.'],
+ pre:`Ich denke Tanja hat Recht. Heute haben die Leute wenig Zeit für Freunde. Internet ist gut wenn Freunde weit weg wohnen, eine E-Mail kommt in ein Paar Sekunden an. Aber persönliche Treffen kann man nicht ersetzen.`,
+ sample:`Wie Tanja finde ich es schade, dass persönliche Treffen immer seltener werden. In einer Welt, in der sich alle ständig beeilen, haben wir immer weniger Zeit für unsere Freunde. Wir laufen den ganzen Tag durch die Stadt und merken nicht, dass wir auf diese Weise persönliche Kontakte verlieren.
+Natürlich ist das Internet nicht nur schlecht: Es ist sehr wichtig, wenn Menschen weit weg wohnen — in ein paar Sekunden kommt eine E-Mail von Rom nach Melbourne. Was wir aber nicht vergessen sollten: Persönliche Treffen können nicht ersetzt werden.
+（出典: Goethe B1 Modellsatz「Leistungsbeispiel」を整えた版）`},
+{auf:3,time:'15分',woerter:'ca. 40 Wörter',titel:'Handlungsregulierung (formelle E-Mail)',
+ prompt:`Ihre Kursleiterin, Frau Müller, hat Sie zu einem Gespräch über Ihre Lernziele eingeladen. Zu dem Termin können Sie nicht kommen. Schreiben Sie an Frau Müller: Entschuldigen Sie sich höflich und berichten Sie, warum Sie nicht kommen können. Vergessen Sie Anrede und Gruß nicht.`,
+ punkte:['Anrede (formell)','Entschuldigung','Grund nennen','Gruß'],
+ pre:`Hallo Frau Müller, ich kann leider nicht kommen weil ich Arbeit habe. Tschüss, Jennifer`,
+ sample:`Sehr geehrte Frau Müller,
+es tut mir sehr leid, dass ich zu unserem Gespräch über meine Lernziele nicht kommen kann. Ich muss an diesem Tag meine Mutter besuchen, die im Krankenhaus liegt und operiert wird. Könnten wir bitte einen neuen Termin vereinbaren?
+Mit freundlichen Grüßen
+Jennifer M.
+（出典: Goethe B1 Modellsatz「Leistungsbeispiel」を整えた版）`}
+];
+
+const SPRECHEN=[
+{teil:1,time:'ca. 3分',titel:'Gemeinsam etwas planen',
+ task:`Ein Teilnehmer aus dem Deutschkurs hatte einen Unfall und liegt im Krankenhaus. Sie möchten ihn besuchen und ein Geschenk der Gruppe mitbringen. Planen und entscheiden Sie gemeinsam mit Ihrem Partner.`,
+ punkte:['Wann besuchen? (Tag, Uhrzeit?)','Wie hinkommen?','Was mitnehmen?','Wie kann man helfen? (abholen, einkaufen, …)'],
+ say:`Sollen wir ihn am Samstagnachmittag besuchen? Ich schlage vor, dass wir zusammen mit dem Bus fahren. Als Geschenk könnten wir Blumen und ein Buch mitbringen. Was meinst du? Gute Idee! Ich kann ihn nächste Woche vom Krankenhaus abholen, und vielleicht kannst du für ihn einkaufen.`},
+{teil:2,time:'ca. 3分',titel:'Ein Thema präsentieren (Folien)',
+ task:`Halten Sie eine kurze Präsentation zu einem aktuellen Thema (z. B. „Einkaufen im Internet“) anhand von 5 Folien.`,
+ punkte:['Folie 1: Thema vorstellen, Inhalt & Struktur erklären','Folie 2: Von eigener Situation / einem Erlebnis berichten','Folie 3: Situation im Heimatland + Beispiele','Folie 4: Vor- und Nachteile + eigene Meinung','Folie 5: Präsentation beenden & sich bedanken'],
+ say:`In meiner Präsentation geht es um das Thema Einkaufen im Internet. Zuerst berichte ich von meiner eigenen Erfahrung, dann von der Situation in meinem Heimatland, danach nenne ich Vor- und Nachteile und sage meine Meinung. Ich kaufe oft online ein, weil es bequem ist. Ein Vorteil ist die große Auswahl, ein Nachteil ist, dass man die Produkte nicht anfassen kann. Vielen Dank für Ihre Aufmerksamkeit!`},
+{teil:3,time:'ca. 2分',titel:'Über ein Thema sprechen (Feedback & Frage)',
+ task:`Nach den Präsentationen: Geben Sie Ihrem Partner eine Rückmeldung und stellen Sie eine Frage zu seiner / ihrer Präsentation. Reagieren Sie auch auf Rückmeldung und Fragen.`,
+ punkte:['Rückmeldung geben (Was war neu/interessant?)','Eine Frage zur Präsentation stellen','Auf Fragen reagieren'],
+ say:`Vielen Dank für deine Präsentation, sie hat mir sehr gut gefallen. Besonders interessant fand ich deine Beispiele aus deinem Heimatland. Ich habe eine Frage: Kaufst du auch Lebensmittel im Internet? Danke für deine Frage. Ja, manchmal bestelle ich Lebensmittel online, aber Obst und Gemüse kaufe ich lieber im Geschäft.`}
+];
+
+/* =================== ENGINE =================== */
+let tT;function toast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('show'),2200);}
+function go(v){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.v===v));
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active',s.id===v));
+  if(v==='dash')initCharts();window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('[data-v]').forEach(el=>el.addEventListener('click',()=>{go(el.dataset.v);if(el.dataset.mod)setModule(el.dataset.mod);}));
+
+let curMod='lesen',curTeil=0;
+document.querySelectorAll('.modtab').forEach(t=>t.onclick=()=>setModule(t.dataset.mod));
+function setModule(m){curMod=m;curTeil=0;stopAudio();
+  document.querySelectorAll('.modtab').forEach(x=>x.classList.toggle('on',x.dataset.mod===m));
+  const data={lesen:LESEN,hoeren:HOEREN,schreiben:SCHREIBEN,sprechen:SPRECHEN}[m];
+  const tt=document.getElementById('teiltabs');tt.innerHTML='';
+  data.forEach((d,i)=>{const b=document.createElement('div');b.className='teiltab'+(i===0?' on':'');
+    b.textContent=(m==='schreiben'?('Aufgabe '+d.auf):('Teil '+d.teil));
+    b.onclick=()=>{curTeil=i;stopAudio();document.querySelectorAll('.teiltab').forEach(x=>x.classList.remove('on'));b.classList.add('on');render();};
+    tt.appendChild(b);});
+  render();
+}
+function render(){const m=curMod;
+  if(m==='lesen')renderQuiz(LESEN[curTeil],'lesen');
+  else if(m==='hoeren')renderQuiz(HOEREN[curTeil],'hoeren');
+  else if(m==='schreiben')renderSchreiben(SCHREIBEN[curTeil]);
+  else renderSprechen(SPRECHEN[curTeil]);
+}
+function optLabel(d,it){
+  if(d.type==='rf'||it.type==='rf')return {opts:RF,ans:it.a};
+  if(d.type==='jn')return {opts:d.jnLabels,ans:it.a};
+  if(d.type==='zuordnen')return {opts:d.zLabels,ans:it.a};
+  return {opts:it.opts,ans:it.a};
+}
+function renderQuiz(d,mod){
+  const host=document.getElementById('exam-body');
+  let html=`<div class="card"><div class="exam-head"><span class="badge b1">B1</span><span class="badge cat">${mod==='lesen'?'Lesen':'Hören'} · Teil ${d.teil}</span><h3>${d.titel}</h3>${d.time?`<span style="color:var(--muted);font-size:12.5px">Arbeitszeit ${d.time}</span>`:''}</div>`;
+  html+=`<div class="instr">${d.instr}</div>`;
+  if(mod==='hoeren'){
+    html+=`<div class="player"><button class="pb" id="aud-pb">▶</button><div class="track"><i id="aud-track"></i></div><span class="tm" id="aud-tm">00:00</span>
+      <button class="btn ghost sm" id="aud-script">Transkript</button>
+      <span class="note">▶ を押すとブラウザのドイツ語音声で読み上げます（本番では2回再生）。音声が出ない場合は端末に独語音声が必要です。</span></div>
+      <div class="scriptbox" id="scriptbox">${d.audio.replace(/\n/g,'<br>')}</div>`;
+  }else{
+    html+=`<div class="reading">${d.text}</div>`;
+    if(d.type==='match'){html+=`<div class="reading" style="max-height:300px">`+d.ads.map(a=>`<div class="ad"><b>${a[0]}</b> — <b style="color:#a9bcff">${a[1]}</b><br><span style="font-size:13px;color:var(--muted)">${a[2]}</span></div>`).join('')+`</div>`;}
+  }
+  html+=`<div id="items"></div>`;
+  html+=`<div class="gradebar"><button class="btn primary" id="grade">採点する</button><button class="btn ghost" id="resetq">リセット</button><span class="result" id="result"></span></div></div>`;
+  host.innerHTML=html;
+  const box=host.querySelector('#items');
+  const items=(activeSet>1)?seededShuffle(d.items,activeSet*100+(d.teil||0)):d.items;d._items=items;
+  items.forEach((it,idx)=>{
+    it.sel=undefined;
+    const row=document.createElement('div');row.className='item';
+    if(d.type==='match'){
+      const opts=['0',...d.ads.map(a=>a[0])];
+      row.innerHTML=`<div class="q"><span class="n">${idx+1}.</span><span>${it.q}</span></div>
+        <select><option value="">— Anzeige wählen —</option>${opts.map(o=>`<option value="${o}">${o}</option>`).join('')}</select>
+        <div class="exp"></div>`;
+      row.querySelector('select').onchange=e=>{it.sel=e.target.value;};
+    }else{
+      const {opts}=optLabel(d,it);
+      const isBin=(d.type==='rf'||it.type==='rf'||d.type==='jn');
+      const chips=opts.map((o,i)=>`<div class="chip-opt" data-o="${i}"><span class="k">${isBin?'':'abc'[i]+')'}</span>${o}</div>`).join('');
+      row.innerHTML=`<div class="q"><span class="n">${idx+1}.</span><span>${it.q}</span></div><div class="chips">${chips}</div><div class="exp"></div>`;
+      const chipEls=row.querySelectorAll('.chip-opt');
+      chipEls.forEach(c=>c.onclick=()=>{if(row.dataset.locked)return;chipEls.forEach(x=>x.classList.remove('sel'));c.classList.add('sel');it.sel=+c.dataset.o;});
+    }
+    box.appendChild(row);
+  });
+  host.querySelector('#grade').onclick=()=>gradeQuiz(d,host);
+  host.querySelector('#resetq').onclick=()=>render();
+  if(mod==='hoeren'){
+    host.querySelector('#aud-pb').onclick=toggleAudio;
+    host.querySelector('#aud-script').onclick=()=>document.getElementById('scriptbox').classList.toggle('show');
+    curAudioText=d.audio;
+  }
+}
+function gradeQuiz(d,host){
+  const items=d._items||d.items;
+  let correct=0,total=items.length;
+  const rows=host.querySelectorAll('.item');
+  items.forEach((it,idx)=>{
+    const row=rows[idx],exp=row.querySelector('.exp');
+    if(d.type==='match'){
+      const sel=row.querySelector('select');
+      const ok=String(it.sel)===String(it.a);
+      sel.classList.toggle('ok',ok);sel.classList.toggle('ng',!ok&&!!it.sel);
+      if(ok)correct++;
+      exp.innerHTML=`<b>正解: ${it.a}</b> — ${it.exp}`;exp.classList.add('show');
+    }else{
+      const {opts,ans}=optLabel(d,it);
+      row.dataset.locked='1';
+      const chips=row.querySelectorAll('.chip-opt');
+      chips.forEach((c,i)=>{if(i===ans)c.classList.add('correct');if(it.sel===i&&i!==ans)c.classList.add('wrong');});
+      if(it.sel===ans)correct++;
+      exp.innerHTML=`<b>正解: ${opts[ans]}</b> — ${it.exp}`;exp.classList.add('show');
+    }
+  });
+  const pct=Math.round(correct/total*100);
+  host.querySelector('#result').innerHTML=`スコア <b style="color:${pct>=60?'var(--green)':'var(--amber)'}">${correct}/${total}（${pct}%）</b>`;
+  toast(pct>=60?`✅ ${correct}/${total} 正解 — Bestanden!`:`${correct}/${total} 正解`);
+}
+
+/* ---- audio via SpeechSynthesis ---- */
+let curAudioText='',uttr=null,audioTimer=null,audioStart=0,audioPlaying=false;
+function pickDeVoice(){const vs=speechSynthesis.getVoices();return vs.find(v=>/de(-|_)/i.test(v.lang))||vs.find(v=>/german|deutsch/i.test(v.name))||null;}
+function toggleAudio(){
+  const pb=document.getElementById('aud-pb');
+  if(!('speechSynthesis'in window)){toast('この端末は音声合成に未対応です。Transkriptをご利用ください。');return;}
+  if(audioPlaying){stopAudio();return;}
+  uttr=new SpeechSynthesisUtterance(curAudioText);uttr.lang='de-DE';uttr.rate=.95;
+  const v=pickDeVoice();if(v)uttr.voice=v;
+  uttr.onend=()=>{stopAudio();};
+  uttr.onstart=()=>{audioStart=Date.now();audioPlaying=true;pb.textContent='⏸';
+    audioTimer=setInterval(()=>{const s=(Date.now()-audioStart)/1000;
+      const tm=document.getElementById('aud-tm');if(tm)tm.textContent=fmt(s);
+      const est=curAudioText.length/13,tr=document.getElementById('aud-track');if(tr)tr.style.width=Math.min(s/est*100,100)+'%';},250);};
+  speechSynthesis.cancel();speechSynthesis.speak(uttr);
+  if(!pickDeVoice())toast('ドイツ語音声が見つかりません。OSの読み上げ言語に独語を追加すると再生されます。');
+}
+function stopAudio(){if('speechSynthesis'in window)speechSynthesis.cancel();audioPlaying=false;clearInterval(audioTimer);
+  const pb=document.getElementById('aud-pb');if(pb)pb.textContent='▶';}
+function fmt(s){s=Math.floor(s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+
+/* ---- Schreiben ---- */
+function renderSchreiben(d){
+  const host=document.getElementById('exam-body');
+  host.innerHTML=`<div class="card">
+    <div class="exam-head"><span class="badge b1">B1</span><span class="badge cat">Schreiben · Aufgabe ${d.auf}</span><h3>${d.titel}</h3><span style="color:var(--muted);font-size:12.5px">${d.time} · ${d.woerter}</span></div>
+    <div class="prompt-box"><b>Aufgabe:</b> ${d.prompt}
+      ${d.quote?`<div class="quote">${d.quote}</div>`:''}
+      <ul>${d.punkte.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+    <textarea id="essay">${d.pre}</textarea>
+    <div class="gradebar"><button class="btn primary" id="grade-w">KIで添削する</button>
+      <button class="btn ghost" id="show-sample">模範解答（Leistungsbeispiel）</button>
+      <span class="demo-tag">デモ：添削例</span></div>
+    <div class="fb" id="wfb"></div>
+    <div class="sample" id="wsample">${d.sample}</div>
+  </div>`;
+  host.querySelector('#grade-w').onclick=()=>{document.getElementById('wfb').innerHTML=feedbackHTML(d.auf);document.getElementById('wfb').classList.add('show');toast('AIが添削しました（デモ）');};
+  host.querySelector('#show-sample').onclick=()=>document.getElementById('wsample').classList.toggle('show');
+}
+function feedbackHTML(auf){
+  if(auf===1)return `<div class="score-row"><div class="score"><div class="v" style="color:var(--amber)">B1</div><div class="l">推定レベル</div></div><div class="score"><div class="v">14<small style="color:var(--muted);font-size:13px">/20</small></div><div class="l">総合</div></div><div class="score"><div class="v" style="color:var(--green)">3/3</div><div class="l">課題達成</div></div><div class="score"><div class="v" style="color:var(--red)">5</div><div class="l">要修正</div></div></div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px">3つの内容点（祝賀・持参物・時刻の質問）は網羅。文法を5箇所修正しました。</p>
+    <div class="corr"><div class="de">…Einladung zu <del>deine Geburtstag</del> <ins>deinem Geburtstag</ins>.</div><div class="note"><b>3格:</b> 前置詞 <code>zu</code> は3格支配。男性 → deinem。</div></div>
+    <div class="corr"><div class="de">Ich freue mich sehr<ins>,</ins> <del>das</del> <ins>dass</ins> ich kommen kann.</div><div class="note"><b>接続詞:</b> 「〜ということ」は <code>dass</code>。前にコンマ。</div></div>
+    <div class="corr"><div class="de">Ich bringe <del>ein</del> <ins>einen</ins> Kuchen mit, weil du <del>magst Schokolade</del> <ins>Schokolade magst</ins>.</div><div class="note"><b>4格 + 語順:</b> 目的語は4格、weil 節は定動詞が文末。</div></div>
+    <div class="corr"><div class="de">Kannst du <del>sagen mir wann beginnt die Party</del> <ins>mir sagen, wann die Party beginnt</ins>?</div><div class="note"><b>間接疑問:</b> wann … beginnt（動詞が文末）。</div></div>
+    <div class="corr" style="border-color:rgba(63,185,80,.4)"><div class="de" style="color:var(--green)">👍 Tipp</div><div class="note">挨拶・結びは適切。次は <code>dass / weil</code> の語順を重点練習。おすすめ演習を3問用意しました。</div></div>`;
+  if(auf===2)return `<div class="score-row"><div class="score"><div class="v" style="color:var(--amber)">A2+</div><div class="l">推定レベル</div></div><div class="score"><div class="v">12<small style="color:var(--muted);font-size:13px">/20</small></div><div class="l">総合</div></div><div class="score"><div class="v" style="color:var(--green)">3/3</div><div class="l">課題達成</div></div><div class="score"><div class="v" style="color:var(--red)">4</div><div class="l">要修正</div></div></div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px">意見・賛否・理由は提示できています。接続表現を増やすとB1上位に。</p>
+    <div class="corr"><div class="de">Internet ist gut<ins>,</ins> wenn Freunde weit weg wohnen.</div><div class="note"><b>コンマ:</b> wenn 副文の前にコンマ。</div></div>
+    <div class="corr"><div class="de">…eine E-Mail kommt in <del>ein Paar</del> <ins>ein paar</ins> Sekunden an.</div><div class="note"><b>表記:</b> 「いくつかの」は小文字 <code>ein paar</code>（ein Paar=一対）。</div></div>
+    <div class="corr" style="border-color:rgba(63,185,80,.4)"><div class="de" style="color:var(--green)">👍 Tipp</div><div class="note">„einerseits … andererseits“ や „meiner Meinung nach“ を使うと論理が明確になります。</div></div>`;
+  return `<div class="score-row"><div class="score"><div class="v" style="color:var(--green)">B1</div><div class="l">推定レベル</div></div><div class="score"><div class="v">9<small style="color:var(--muted);font-size:13px">/10</small></div><div class="l">総合</div></div><div class="score"><div class="v" style="color:var(--green)">4/4</div><div class="l">課題達成</div></div><div class="score"><div class="v" style="color:var(--red)">2</div><div class="l">要修正</div></div></div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px">フォーマルな書式（Anrede/Gruß）に注意。Aufgabe 3 は丁寧さが評価対象です。</p>
+    <div class="corr"><div class="de"><del>Hallo Frau Müller</del> <ins>Sehr geehrte Frau Müller</ins>,</div><div class="note"><b>正式な呼びかけ:</b> 講師宛は <code>Sehr geehrte …</code>。</div></div>
+    <div class="corr"><div class="de"><del>Tschüss</del> <ins>Mit freundlichen Grüßen</ins></div><div class="note"><b>結び:</b> 正式メールは <code>Mit freundlichen Grüßen</code>。</div></div>
+    <div class="corr" style="border-color:rgba(63,185,80,.4)"><div class="de" style="color:var(--green)">👍 Tipp</div><div class="note">代替日の提案（„Könnten wir einen neuen Termin …?“）を加えると満点に近づきます。</div></div>`;
+}
+
+/* ---- Sprechen ---- */
+function renderSprechen(d){
+  const host=document.getElementById('exam-body');
+  host.innerHTML=`<div class="card">
+    <div class="exam-head"><span class="badge b1">B1</span><span class="badge cat">Sprechen · Teil ${d.teil}</span><h3>${d.titel}</h3><span style="color:var(--muted);font-size:12.5px">${d.time}</span></div>
+    <div class="prompt-box"><b>Aufgabe:</b> ${d.task}<ul>${d.punkte.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+    <div style="text-align:center">
+      <button class="mic" id="mic">🎙️</button>
+      <div class="wave" id="wave">${'<i></i>'.repeat(9)}</div>
+      <div id="mic-status" style="font-size:13px;color:var(--muted)">タップして話す（デモ）</div>
+      <button class="btn ghost sm" id="play-say" style="margin-top:6px">🔊 モデル発話を聞く</button>
+    </div>
+    <div class="fb" id="sfb">
+      <div class="score-row"><div class="score"><div class="v" style="color:var(--green)">82</div><div class="l">発音</div></div><div class="score"><div class="v" style="color:var(--amber)">74</div><div class="l">流暢さ</div></div><div class="score"><div class="v">79</div><div class="l">文法</div></div><div class="score"><div class="v" style="color:var(--brand)">B1</div><div class="l">推定</div></div></div>
+      <div class="corr"><div class="de">認識例: „Am Wochenende ich bin nach Berlin gefahren…“</div><div class="note"><b>語順:</b> 文頭が副詞 → 動詞が2番目 → „Am Wochenende <ins>bin ich</ins> nach Berlin gefahren.“ Leitpunkte をすべてカバーできています。</div></div>
+    </div>
+    <div class="sample" id="ssample"><b>モデル発話:</b>\n${d.say}</div>
+  </div>`;
+  let rec=false;
+  host.querySelector('#mic').onclick=function(){const w=host.querySelector('#wave'),st=host.querySelector('#mic-status');rec=!rec;
+    if(rec){this.classList.add('rec');w.classList.add('on');st.textContent='● 録音中…（タップで停止）';host.querySelector('#sfb').classList.remove('show');}
+    else{this.classList.remove('rec');w.classList.remove('on');st.textContent='解析中…';setTimeout(()=>{st.textContent='評価完了（デモ）';host.querySelector('#sfb').classList.add('show');toast('🎙️ スピーキングを評価しました');},900);}};
+  host.querySelector('#play-say').onclick=()=>{host.querySelector('#ssample').classList.add('show');
+    if('speechSynthesis'in window){const u=new SpeechSynthesisUtterance(d.say);u.lang='de-DE';u.rate=.95;const v=pickDeVoice();if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);}};
+}
+
+/* ---- KI-Tools ---- */
+document.getElementById('gc-btn').onclick=()=>{const e=document.getElementById('gc-out');e.style.display='block';
+  e.innerHTML='<b>訂正:</b> Ich habe gestern <del>mein Freund</del> <ins>meinen Freund</ins> in <del>die</del> <ins>der</ins> Stadt getroffen.<br><span style="font-size:13px">・treffen の目的語は<b>4格</b> → meinen Freund<br>・„in der Stadt“ は場所（3格・wo?）→ <code>der</code>。</span>';toast('訂正しました（デモ）');};
+document.getElementById('se-btn').onclick=()=>{const e=document.getElementById('se-out');e.style.display='block';
+  e.innerHTML='<b>解説:</b> <b>非現実の条件文（Konjunktiv II 過去）</b>。<br><span style="font-size:13px">・„Wäre ich nicht krank gewesen“ ＝ wenn を省略し動詞を文頭に置いた条件節。<br>・帰結節 „hätte ich … teilgenommen“ も過去の接続法第2式。<br>・意味:「病気でなかったら、試験を受けていただろう」。</span>';toast('解説しました（デモ）');};
+const ANSWERS={konjunktiv:'<b>Konjunktiv II</b> は「非現実・仮定・丁寧」。例: „Wenn ich reich <b>wäre</b>…“、„<b>Könnten</b> Sie helfen?“。頻出: wäre, hätte, würde + 不定詞。',dass:'<b>dass</b>（接続詞）と <b>das</b>（冠詞/関係代名詞）は別物。dass 節は動詞が文末: „Ich glaube, dass er <b>kommt</b>.“',weil:'<b>weil</b>/<b>dass</b> は従属接続詞で<b>動詞は文末</b>。weil=理由、dass=内容。',passiv:'<b>受動態</b>＝ werden + 過去分詞。現在 „wird gemacht“、過去 „wurde gemacht“。行為者は von + 3格。',akkusativ:'<b>4格</b>は直接目的語。男性のみ冠詞変化: der→<b>den</b>, ein→<b>einen</b>。',trotz:'<b>trotzdem</b>（副詞・動詞2番目）vs <b>obwohl</b>（従属接続詞・動詞文末）。意味は同じ「〜だけど」。',zuordnen:'Hören Teil 4 のコツ: 各話者の<b>立場</b>を先に整理（例: 賛成/反対）すると、誰の発言か推測しやすい。'};
+function answerFor(q){const k=q.toLowerCase();for(const key in ANSWERS)if(k.includes(key))return ANSWERS[key];return 'いい質問です！この点を <b>例文3つ</b>と <b>練習問題5問</b>で解説します。語順と格変化に注目。キーワード（Konjunktiv, dass, Passiv 等）を含めるとより具体的に回答します。';}
+function sendAsk(){const inp=document.getElementById('ask-in'),q=inp.value.trim();if(!q)return;const qa=document.getElementById('qa');
+  qa.insertAdjacentHTML('beforeend',`<div class="bubble u">${q}</div>`);inp.value='';
+  setTimeout(()=>{qa.insertAdjacentHTML('beforeend',`<div class="bubble a"><b>AIチューター:</b> ${answerFor(q)}</div>`);qa.scrollTop=qa.scrollHeight;},420);}
+document.getElementById('ask-btn').onclick=sendAsk;
+document.getElementById('ask-in').addEventListener('keydown',e=>{if(e.key==='Enter')sendAsk();});
+
+/* ---- Chat ---- */
+document.getElementById('chat-send').onclick=()=>{const i=document.getElementById('chat-in'),t=i.value.trim();if(!t)return;const m=document.getElementById('msgs');
+  m.insertAdjacentHTML('beforeend',`<div class="msg"><div class="av" style="background:var(--brand)">あ</div><div><div class="nm">あなた <small>今</small></div><div class="tx">${t}</div></div></div>`);i.value='';m.scrollTop=m.scrollHeight;};
+document.getElementById('chat-in').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('chat-send').click();});
+
+/* ---- Leaderboard ---- */
+const LB=[{n:'Lukas_DE',xp:4820,r:94,t:'8h 12m',s:41,c:'#6c8cff'},{n:'Anya',xp:4410,r:92,t:'7h 30m',s:38,c:'#3fb950'},{n:'Sven',xp:3990,r:88,t:'6h 55m',s:29,c:'#8b5cf6'},{n:'あなた',xp:3760,r:87,t:'6h 20m',s:23,c:'#6c8cff',me:1},{n:'Mika',xp:3520,r:85,t:'6h 02m',s:19,c:'#e0533d'},{n:'Yuki',xp:3180,r:83,t:'5h 40m',s:15,c:'#e3b341'},{n:'Pavel',xp:2940,r:81,t:'5h 11m',s:12,c:'#3fb950'}];
+(function(){const tb=document.getElementById('lb');LB.forEach((u,i)=>tb.insertAdjacentHTML('beforeend',`<tr class="${u.me?'me-row':''}"><td class="rk ${i<3?'g'+(i+1):''}">${i+1}</td><td><div class="u"><span class="av" style="width:28px;height:28px;font-size:12px;background:${u.c}">${u.n[0]}</span>${u.n}${u.me?' <span class="badge b1" style="padding:2px 7px">あなた</span>':''}</div></td><td><b>${u.xp.toLocaleString()}</b></td><td><div style="display:flex;align-items:center;gap:8px">${u.r}% <span class="bar-cell"><i style="width:${u.r}%"></i></span></div></td><td>${u.t}</td><td>${u.s}🔥</td></tr>`));})();
+
+/* ---- Charts ---- */
+let charted=false;
+function initCharts(){if(charted||typeof Chart==='undefined')return;charted=true;const grid='rgba(255,255,255,.06)',tick='#9aa6b2';Chart.defaults.color=tick;Chart.defaults.font.family='inherit';
+  new Chart(document.getElementById('c-minutes'),{type:'bar',data:{labels:['月','火','水','木','金','土','日'],datasets:[{data:[35,52,40,68,45,90,72],borderRadius:6,backgroundColor:'rgba(108,140,255,.75)'}]},options:{plugins:{legend:{display:false}},scales:{y:{grid:{color:grid},beginAtZero:true},x:{grid:{display:false}}}}});
+  new Chart(document.getElementById('c-rate'),{type:'line',data:{labels:['1週','2週','3週','4週','5週','6週'],datasets:[{data:[71,75,78,80,83,87],tension:.35,fill:true,borderColor:'#3fb950',backgroundColor:'rgba(63,185,80,.12)',pointBackgroundColor:'#3fb950'}]},options:{plugins:{legend:{display:false}},scales:{y:{grid:{color:grid},min:60,max:100},x:{grid:{display:false}}}}});
+  new Chart(document.getElementById('c-skill'),{type:'radar',data:{labels:['Lesen','Hören','Schreiben','Sprechen','文法','語彙'],datasets:[{data:[91,86,79,74,88,85],borderColor:'#8b5cf6',backgroundColor:'rgba(139,92,246,.2)',pointBackgroundColor:'#8b5cf6'}]},options:{plugins:{legend:{display:false}},scales:{r:{grid:{color:grid},angleLines:{color:grid},ticks:{display:false,stepSize:25},min:0,max:100,pointLabels:{color:tick,font:{size:13}}}}}});
+}
+(function(){const cal=document.getElementById('cal');for(let i=0;i<35;i++){const v=Math.random();cal.insertAdjacentHTML('beforeend',`<i class="${v>.65?'a':v>.35?'b':''}"></i>`);}})();
+
+/* init */
+let activeSet=1;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function seededShuffle(arr,seed){const r=mulberry32(seed),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const EXAMSETS=[
+ {n:1,theme:'総合（成人版）',tag:'公式',off:true},
+ {n:2,theme:'Reisen & Verkehr / 旅行・交通',tag:'AI生成'},
+ {n:3,theme:'Umwelt & Energie / 環境',tag:'AI生成'},
+ {n:4,theme:'Arbeit & Beruf / 仕事',tag:'AI生成'},
+ {n:5,theme:'Gesundheit / 健康',tag:'AI生成'},
+ {n:6,theme:'Medien & Internet / メディア',tag:'AI生成'},
+ {n:7,theme:'Wohnen & Stadt / 住まい',tag:'AI生成'},
+ {n:8,theme:'Bildung / 教育',tag:'AI生成'},
+ {n:9,theme:'Familie & Alltag / 家庭',tag:'AI生成'},
+ {n:10,theme:'Freizeit & Kultur / 余暇',tag:'AI生成'}
+];
+function renderExamSets(){const host=document.getElementById('examsets');if(!host)return;host.innerHTML='';
+  EXAMSETS.forEach(e=>{const d=document.createElement('div');d.className='examset'+(e.n===activeSet?' on':'');
+    d.innerHTML=`<div class="t">模試 ${String(e.n).padStart(2,'0')}</div><div class="meta">${e.theme}</div><span class="badge2" style="${e.off?'color:#a9bcff;border-color:rgba(108,140,255,.4)':'color:var(--amber);border-color:rgba(227,179,65,.4)'}">${e.tag}</span>`;
+    d.onclick=()=>setExam(e.n);host.appendChild(d);});
+  const g=document.createElement('div');g.className='examset gen';g.innerHTML='＋ 新しい模試<br>を生成 ∞';
+  g.onclick=()=>toast('Premium では模試を無制限に生成できます（デモ）');host.appendChild(g);
+}
+function setExam(n){activeSet=n;renderExamSets();const e=EXAMSETS.find(x=>x.n===n);
+  document.getElementById('set-banner').innerHTML=`📝 <b>模試 ${String(n).padStart(2,'0')}</b> ・ ${e.theme} ・ ${e.tag}${e.off?'（出典: Goethe/ÖSD Zertifikat B1 Modellsatz）':' — AIが出題傾向を学習して生成（デモではサンプル問題を表示）'}`;
+  curTeil=0;document.querySelectorAll('.teiltab').forEach((x,i)=>x.classList.toggle('on',i===0));render();}
+renderExamSets();setExam(1);
+setModule('lesen');
+</script>
+</body>
+</html>
